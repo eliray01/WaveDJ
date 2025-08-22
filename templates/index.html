@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>WaveDJ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+    <style>
+      body {
+        font-family: 'Roboto', sans-serif;
+        background: #121212;
+        color: #fff;
+        margin: 0;
+        padding: 20px;
+      }
+      h1 {
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 2em;
+      }
+      /* Two-column layout */
+      .main-container {
+        display: flex;
+        justify-content: center;
+        gap: 40px;
+        flex-wrap: wrap;
+      }
+      .left-column, .right-column {
+        width: 640px;
+      }
+      /* Left Column Styles */
+      .left-column {
+        text-align: left;
+      }
+      .controls, .slider-container, .button-container {
+        margin-bottom: 20px;
+      }
+      .custom-file-upload {
+        display: inline-block;
+        padding: 10px 20px;
+        font-size: 16px;
+        margin: 5px 0;
+        border: 2px solid #1db954;
+        border-radius: 5px;
+        cursor: pointer;
+        background: linear-gradient(145deg, #1db954, #1ed760);
+        color: #fff;
+        box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+        transition: background 0.2s ease;
+      }
+      .custom-file-upload:hover {
+        background: linear-gradient(145deg, #1ed760, #1db954);
+      }
+      /* Hide default file inputs */
+      #mp3Input1, #mp3Input2 {
+        display: none;
+      }
+      .progress-container {
+        margin: 10px 0;
+      }
+      progress {
+        width: 100%;
+        height: 10px;
+        -webkit-appearance: none;
+        appearance: none;
+      }
+      progress::-webkit-progress-bar {
+        background-color: #333;
+        border-radius: 5px;
+      }
+      progress::-webkit-progress-value {
+        background-color: #1db954;
+        border-radius: 5px;
+      }
+      .file-name {
+        font-size: 0.9em;
+        color: #aaa;
+      }
+      .slider-container {
+        display: flex;
+        align-items: center;
+        margin: 10px 0;
+      }
+      .slider-container label {
+        width: 120px;
+        text-align: right;
+        margin-right: 10px;
+      }
+      .slider-container input[type="range"] {
+        flex-grow: 1;
+      }
+      .slider-container span {
+        width: 70px;
+        text-align: left;
+        margin-left: 10px;
+      }
+      .button-container {
+        text-align: center;
+      }
+      button {
+        padding: 10px 20px;
+        font-size: 16px;
+        margin: 5px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        background: linear-gradient(145deg, #1db954, #1ed760);
+        color: #fff;
+        box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+        transition: background 0.2s ease;
+      }
+      button:hover {
+        background: linear-gradient(145deg, #1ed760, #1db954);
+      }
+      .active-label {
+        font-size: 1.2em;
+        margin-top: 10px;
+        text-align: center;
+      }
+      /* Right Column Styles (Camera) */
+      #videoContainer {
+        position: relative;
+        width: 640px;
+        margin: 0 auto;
+        border: 3px solid #1db954;
+        border-radius: 8px;
+      }
+      #video { display: none; }
+      #canvas {
+        width: 640px;
+        height: 480px;
+        background: #000;
+        border-radius: 8px;
+      }
+      #cameraStatus {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: rgba(0,0,0,0.6);
+        padding: 5px 10px;
+        border-radius: 3px;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>WaveDJ</h1>
+    <div class="main-container">
+      <!-- Left Column: Audio Controls -->
+      <div class="left-column">
+        <div class="controls">
+          <!-- Two file upload buttons -->
+          <label class="custom-file-upload" for="mp3Input1">Choose Audio 1</label>
+          <input type="file" id="mp3Input1" accept="audio/mp3">
+          <span class="file-name" id="fileName1">No file chosen</span>
+          <br>
+          <label class="custom-file-upload" for="mp3Input2">Choose Audio 2</label>
+          <input type="file" id="mp3Input2" accept="audio/mp3">
+          <span class="file-name" id="fileName2">No file chosen</span>
+          <br><br>
+          <!-- Audio elements and progress bars -->
+          <audio id="audioPlayer1"></audio>
+          <div class="progress-container">
+            <progress id="progress1" value="0" max="100"></progress>
+          </div>
+          <audio id="audioPlayer2"></audio>
+          <div class="progress-container">
+            <progress id="progress2" value="0" max="100"></progress>
+          </div>
+          <div class="button-container">
+            <button id="playBtn">Play/Pause Audio</button>
+          </div>
+        </div>
+        <!-- Parameter Sliders -->
+        <div class="controls">
+          <div class="slider-container">
+            <label for="speedSlider">Speed:</label>
+            <input type="range" id="speedSlider" min="0.1" max="2" step="0.01" value="1">
+            <span id="speedValue">1.00</span>
+          </div>
+          <div class="slider-container">
+            <label for="freqSlider">Frequency:</label>
+            <input type="range" id="freqSlider" min="50" max="600" step="1" value="500">
+            <span id="freqValue">500</span>
+          </div>
+          <div class="slider-container">
+            <label for="volSlider">Volume:</label>
+            <input type="range" id="volSlider" min="0" max="10" step="0.1" value="5">
+            <span id="volValue">5.00</span>
+          </div>
+          <div class="active-label" id="activeLabel">Active Track: None</div>
+        </div>
+      </div>
+      
+      <!-- Right Column: Webcam -->
+      <div class="right-column">
+        <div id="videoContainer">
+          <video id="video" autoplay muted playsinline></video>
+          <canvas id="canvas" width="640" height="480"></canvas>
+          <div id="cameraStatus">Camera Off</div>
+        </div>
+        <div class="button-container">
+          <button id="toggleCameraBtn">Turn Camera On</button>
+        </div>
+      </div>
+    </div>
+    
+    <script>
+      // File inputs and file name display.
+      const mp3Input1 = document.getElementById('mp3Input1');
+      const mp3Input2 = document.getElementById('mp3Input2');
+      const fileName1 = document.getElementById('fileName1');
+      const fileName2 = document.getElementById('fileName2');
+      const audioPlayer1 = document.getElementById('audioPlayer1');
+      const audioPlayer2 = document.getElementById('audioPlayer2');
+      const playBtn = document.getElementById('playBtn');
+      const progress1 = document.getElementById('progress1');
+      const progress2 = document.getElementById('progress2');
+      const volSlider = document.getElementById('volSlider');
+      const volValueDisplay = document.getElementById('volValue');
+      const activeLabel = document.getElementById('activeLabel');
+
+      // Update file names on upload.
+      mp3Input1.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if(file) {
+          fileName1.innerText = file.name;
+          const url = URL.createObjectURL(file);
+          audioPlayer1.src = url;
+        } else {
+          fileName1.innerText = "No file chosen";
+        }
+      });
+      mp3Input2.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if(file) {
+          fileName2.innerText = file.name;
+          const url = URL.createObjectURL(file);
+          audioPlayer2.src = url;
+        } else {
+          fileName2.innerText = "No file chosen";
+        }
+      });
+      
+      // Play/Pause both tracks concurrently.
+      playBtn.addEventListener('click', function() {
+        if(audioPlayer1.paused && audioPlayer2.paused) {
+          audioPlayer1.play();
+          audioPlayer2.play();
+          if(audioContext.state !== "running") audioContext.resume();
+        } else {
+          audioPlayer1.pause();
+          audioPlayer2.pause();
+        }
+      });
+      
+      // Update progress bars.
+      audioPlayer1.addEventListener('timeupdate', function() {
+        progress1.max = audioPlayer1.duration || 100;
+        progress1.value = audioPlayer1.currentTime;
+      });
+      audioPlayer2.addEventListener('timeupdate', function() {
+        progress2.max = audioPlayer2.duration || 100;
+        progress2.value = audioPlayer2.currentTime;
+      });
+      
+      // Set up Web Audio for dual tracks.
+      const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      
+      // Audio Track 1.
+      const sourceNode1 = audioContext.createMediaElementSource(audioPlayer1);
+      const filterNode1 = audioContext.createBiquadFilter();
+      filterNode1.type = "highshelf";
+      filterNode1.frequency.value = 3000;
+      const gainNode1 = audioContext.createGain();
+      sourceNode1.connect(filterNode1);
+      filterNode1.connect(gainNode1);
+      gainNode1.connect(audioContext.destination);
+      
+      // Audio Track 2.
+      const sourceNode2 = audioContext.createMediaElementSource(audioPlayer2);
+      const filterNode2 = audioContext.createBiquadFilter();
+      filterNode2.type = "highshelf";
+      filterNode2.frequency.value = 3000;
+      const gainNode2 = audioContext.createGain();
+      sourceNode2.connect(filterNode2);
+      filterNode2.connect(gainNode2);
+      gainNode2.connect(audioContext.destination);
+      
+      // Start with both gains at 0.
+      gainNode1.gain.value = 0;
+      gainNode2.gain.value = 0;
+      
+      // Parameter sliders.
+      const speedSlider = document.getElementById('speedSlider');
+      const freqSlider  = document.getElementById('freqSlider');
+      const speedValDisplay = document.getElementById('speedValue');
+      const freqValDisplay  = document.getElementById('freqValue');
+      
+      // When camera is off, allow manual adjustment.
+      speedSlider.addEventListener('input', function() {
+        speedValDisplay.innerText = parseFloat(this.value).toFixed(2);
+        if(!cameraOn) {
+          lastSpeed = parseFloat(this.value);
+          audioPlayer1.playbackRate = lastSpeed;
+          audioPlayer2.playbackRate = lastSpeed;
+        }
+      });
+      freqSlider.addEventListener('input', function() {
+        freqValDisplay.innerText = parseFloat(this.value).toFixed(0);
+        if(!cameraOn) {
+          lastFrequency = parseFloat(this.value);
+          const newGain = ((lastFrequency - 50) / (600 - 50)) * 30 - 15;
+          filterNode1.gain.value = newGain;
+          filterNode2.gain.value = newGain;
+        }
+      });
+      
+      volSlider.addEventListener('input', function() {
+        volValueDisplay.innerText = parseFloat(this.value).toFixed(2);
+        if(activeTrack === 1) {
+          gainNode1.gain.value = parseFloat(this.value) / 10;
+        } else if(activeTrack === 2) {
+          gainNode2.gain.value = parseFloat(this.value) / 10;
+        }
+      });
+      
+      let activeTrack = 0; // 0 = none, 1 = audio 1 active, 2 = audio 2 active.
+      
+      // Webcam handling.
+      let cameraOn = false;
+      let videoStream = null;
+      const videoElem = document.getElementById('video');
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d');
+      
+      document.getElementById('toggleCameraBtn').addEventListener('click', function() {
+        if(cameraOn) {
+          if(videoStream) {
+            videoStream.getTracks().forEach(track => track.stop());
+          }
+          videoElem.srcObject = null;
+          cameraOn = false;
+          document.getElementById('cameraStatus').innerText = "Camera Off";
+          document.getElementById('toggleCameraBtn').innerText = "Turn Camera On";
+          activeLabel.innerText = "Active Track: None";
+          updateFrameNoOverlay();
+        } else {
+          if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({video: true}).then(function(stream) {
+              videoStream = stream;
+              videoElem.srcObject = stream;
+              videoElem.play();
+              cameraOn = true;
+              document.getElementById('cameraStatus').innerText = "Camera On";
+              document.getElementById('toggleCameraBtn').innerText = "Turn Camera Off";
+            }).catch(function(err) {
+              console.error("Error accessing camera: " + err);
+            });
+          } else {
+            alert("getUserMedia is not supported in your browser.");
+          }
+        }
+      });
+      
+      // Allow clicking the video container to toggle camera.
+      document.getElementById('videoContainer').addEventListener('click', function() {
+        if(!cameraOn) {
+          document.getElementById('toggleCameraBtn').click();
+        }
+      });
+      
+      // Default and last known parameter values.
+      let lastSpeed = 1;
+      let lastFrequency = 500;
+      let lastVolume = 5;
+      let lastLeft = null;  // {x4, y4, x8, y8} for left hand.
+      let lastRight = null; // {x4, y4, x8, y8} for right hand.
+      let leftOpen = false;
+      let rightOpen = false;
+      
+      // Process webcam frames at ~15 fps.
+      setInterval(processWebcamFrame, 66);
+      
+      function processWebcamFrame() {
+        if(cameraOn) {
+          updateFrame();
+          const dataURL = canvas.toDataURL('image/jpeg');
+          fetch('/process_frame', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: dataURL })
+          })
+          .then(response => response.json())
+          .then(data => {
+            if(data.speed !== -1) lastSpeed = data.speed;
+            if(data.frequency !== -1) lastFrequency = data.frequency;
+            if(data.volume !== -1) lastVolume = data.volume;
+            if(data.left && Object.keys(data.left).length) lastLeft = data.left;
+            if(data.right && Object.keys(data.right).length) lastRight = data.right;
+            leftOpen = data.leftOpen;
+            rightOpen = data.rightOpen;
+            
+            // Switch active track based on gesture:
+            if(leftOpen && !rightOpen) {
+              activeTrack = 1;
+              gainNode1.gain.value = volSlider.value / 10;
+              gainNode2.gain.value = 0;
+              activeLabel.innerText = "Active Track: Audio 1";
+            } else if(rightOpen && !leftOpen) {
+              activeTrack = 2;
+              gainNode1.gain.value = 0;
+              gainNode2.gain.value = volSlider.value / 10;
+              activeLabel.innerText = "Active Track: Audio 2";
+            }
+            
+            const newGain = ((lastFrequency - 50) / (600 - 50)) * 30 - 15;
+            filterNode1.gain.value = newGain;
+            filterNode2.gain.value = newGain;
+            audioPlayer1.playbackRate = lastSpeed;
+            audioPlayer2.playbackRate = lastSpeed;
+            speedSlider.value = lastSpeed;
+            speedValDisplay.innerText = lastSpeed.toFixed(2);
+            freqSlider.value = lastFrequency;
+            freqValDisplay.innerText = lastFrequency.toFixed(0);
+            volSlider.value = lastVolume;
+            volValueDisplay.innerText = lastVolume.toFixed(2);
+            updateFrame();
+          });
+        } else {
+          updateFrameNoOverlay();
+          lastSpeed = parseFloat(speedSlider.value);
+          lastFrequency = parseFloat(freqSlider.value);
+          lastVolume = parseFloat(volSlider.value);
+          audioPlayer1.playbackRate = lastSpeed;
+          audioPlayer2.playbackRate = lastSpeed;
+          audioPlayer1.volume = lastVolume / 10;
+          audioPlayer2.volume = lastVolume / 10;
+          const newGain = ((lastFrequency - 50) / (600 - 50)) * 30 - 15;
+          filterNode1.gain.value = newGain;
+          filterNode2.gain.value = newGain;
+        }
+      }
+      
+      function updateFrame() {
+        if(videoElem.readyState < 2) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        // Flip video horizontally.
+        ctx.save();
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(videoElem, 0, 0, canvas.width, canvas.height);
+        ctx.restore();
+        
+        ctx.strokeStyle = "white";
+        ctx.fillStyle = "white";
+        ctx.lineWidth = 3;
+        ctx.font = "18px Roboto, sans-serif";
+        
+        if(lastLeft) {
+          ctx.beginPath();
+          ctx.moveTo(lastLeft.x4, lastLeft.y4);
+          ctx.lineTo(lastLeft.x8, lastLeft.y8);
+          ctx.stroke();
+          drawCircle(lastLeft.x4, lastLeft.y4, 6, "white");
+          drawCircle(lastLeft.x8, lastLeft.y8, 6, "white");
+          ctx.fillText("Speed: " + lastSpeed.toFixed(2), lastLeft.x4 - 40, lastLeft.y4 - 10);
+        }
+        if(lastRight) {
+          ctx.beginPath();
+          ctx.moveTo(lastRight.x4, lastRight.y4);
+          ctx.lineTo(lastRight.x8, lastRight.y8);
+          ctx.stroke();
+          drawCircle(lastRight.x4, lastRight.y4, 6, "white");
+          drawCircle(lastRight.x8, lastRight.y8, 6, "white");
+          ctx.fillText("Freq: " + lastFrequency.toFixed(0), lastRight.x4 - 40, lastRight.y4 - 10);
+        }
+        if(lastLeft && lastRight) {
+          const start = { x: lastLeft.x8, y: lastLeft.y8 };
+          const end = { x: lastRight.x8, y: lastRight.y8 };
+          const amplitude = lastVolume * 2;
+          const cycles = 1 + 2 * ((lastFrequency - 50) / (600 - 50));
+          const phase = Date.now() / 200;
+          drawWaveLine(start, end, amplitude, cycles, phase, "white", 40);
+          const midX = (start.x + end.x) / 2;
+          const midY = (start.y + end.y) / 2;
+          ctx.fillText("Vol: " + lastVolume.toFixed(2), midX, midY - 10);
+        }
+      }
+      
+      function updateFrameNoOverlay() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if(videoElem.readyState >= 2) {
+          ctx.save();
+          ctx.translate(canvas.width, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(videoElem, 0, 0, canvas.width, canvas.height);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = "#000";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      
+      function drawCircle(x, y, radius, color) {
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, 2 * Math.PI);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+      
+      function drawWaveLine(start, end, amplitude, cycles, phase, color, segments) {
+        segments = segments || 40;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for(let i = 0; i <= segments; i++) {
+          const t = i / segments;
+          const x = start.x + t * (end.x - start.x);
+          const y = start.y + t * (end.y - start.y);
+          const dx = end.x - start.x;
+          const dy = end.y - start.y;
+          const len = Math.sqrt(dx * dx + dy * dy);
+          const nx = -dy / len;
+          const ny = dx / len;
+          const offset = Math.sin(t * cycles * 2 * Math.PI + phase) * amplitude;
+          const wx = x + nx * offset;
+          const wy = y + ny * offset;
+          if(i === 0) {
+            ctx.moveTo(wx, wy);
+          } else {
+            ctx.lineTo(wx, wy);
+          }
+        }
+        ctx.stroke();
+      }
+    </script>
+  </body>
+</html>
