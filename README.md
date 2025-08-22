@@ -35,7 +35,7 @@ Powered by **MediaPipe**, it tracks your hand landmarks in real-time and maps th
 
 ### Clone the Repository  
 ```bash
-git clone https://github.com/your-username/WaveDJ.git
+git clone https://github.com/eliray01/WaveDJ.git
 cd WaveDJ
 ```
 
